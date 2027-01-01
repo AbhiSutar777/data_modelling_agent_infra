@@ -1,23 +1,23 @@
 variable "project_id" {
-  type        = string
+  type = string
 }
 
 variable "region" {
-  type        = string
+  type = string
 }
 
 variable "zone" {
-  type        = string
+  type = string
 }
 
 variable "vpc_name" {
-  type        = string
+  type = string
 }
 
 variable "subnet_name" {
-  type        = string
+  type = string
 }
 
 variable "subnet_cidr" {
-  type        = string
+  type = string
 }
