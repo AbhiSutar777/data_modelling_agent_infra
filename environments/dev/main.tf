@@ -21,6 +21,12 @@ resource "google_project_service" "iam" {
   disable_on_destroy = false
 }
 
+### Enable the Artifact Registry API for the project...
+resource "google_project_service" "artifact_registry" {
+  project            = var.project_id
+  service            = "artifactregistry.googleapis.com"
+  disable_on_destroy = false
+}
 ###-------------------------------------------------------------------------------------
 
 #### Create the VPC and Subnet for the project...
@@ -42,7 +48,7 @@ module "networking" {
 module "firewall" {
   source = "../../modules/firewall"
 
-  environment = "dev"
+  environment = var.environment
   network     = module.networking.vpc_id
   subnet_cidr = var.subnet_cidr
 
@@ -56,9 +62,23 @@ module "iam" {
   source = "../../modules/iam"
 
   project_id  = var.project_id
-  environment = "dev"
+  environment = var.environment
 
   depends_on = [
     google_project_service.iam
+  ]
+}
+###-------------------------------------------------------------------------------------
+#### Create the Artifact Registry repository for the project...
+module "artifact_registry" {
+  source = "../../modules/artifact_registry"
+
+  project_id    = var.project_id
+  region        = var.region
+  environment   = var.environment
+  repository_id = var.repository_id
+
+  depends_on = [
+    google_project_service.artifact_registry
   ]
 }
