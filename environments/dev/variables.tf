@@ -1,29 +1,31 @@
 variable "project_id" {
-  description = "GCP Project ID"
-  type        = string
+  type = string
 }
 
 variable "region" {
-  description = "GCP Region"
-  type        = string
+  type = string
 }
 
 variable "zone" {
-  description = "GCP Zone"
-  type        = string
+  type = string
+}
+
+variable "environment" {
+  type = string
 }
 
 variable "vpc_name" {
-  description = "VPC name for the project"
-  type        = string
+  type = string
 }
 
 variable "subnet_name" {
-  description = "Subnet name for the project"
-  type        = string
+  type = string
 }
 
 variable "subnet_cidr" {
-  description = "Subnet CIDR range"
-  type        = string
+  type = string
+}
+
+variable "repository_id" {
+  type = string
 }
