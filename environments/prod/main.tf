@@ -6,6 +6,7 @@ terraform {
     }
   }
 }
+###-------------------------------------------------------------------------------------
 
 ### Enagle the Compute Engine API for the project...
 resource "google_project_service" "compute" {
@@ -14,6 +15,13 @@ resource "google_project_service" "compute" {
   disable_on_destroy = false
 }
 
+#### Enable the IAM API for the project...
+resource "google_project_service" "iam" {
+  project            = var.project_id
+  service            = "iam.googleapis.com"
+  disable_on_destroy = false
+}
+###-------------------------------------------------------------------------------------
 #### Create the VPC and Subnet for the project...
 module "networking" {
   source = "../../modules/networking"
@@ -28,7 +36,8 @@ module "networking" {
     google_project_service.compute
   ]
 }
-
+###-------------------------------------------------------------------------------------
+### Create the firewall rules for the project...
 module "firewall" {
   source = "../../modules/firewall"
 
@@ -38,5 +47,17 @@ module "firewall" {
 
   depends_on = [
     google_project_service.compute
+  ]
+}
+###-------------------------------------------------------------------------------------
+#### Create the IAM service account for the project...
+module "iam" {
+  source = "../../modules/iam"
+
+  project_id  = var.project_id
+  environment = "prod"
+
+  depends_on = [
+    google_project_service.iam
   ]
 }
