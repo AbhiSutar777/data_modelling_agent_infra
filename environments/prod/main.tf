@@ -18,12 +18,24 @@ resource "google_project_service" "compute" {
 module "networking" {
   source = "../../modules/networking"
 
-  vpc_name    = "prod-vpc"
-  subnet_name = "prod-subnet"
-  subnet_cidr = "10.20.0.0/24"
+  vpc_name    = var.vpc_name
+  subnet_name = var.subnet_name
+  subnet_cidr = var.subnet_cidr
   region      = var.region
 
   ### Ensure that the networking module is created after the Compute Engine API is enabled...
+  depends_on = [
+    google_project_service.compute
+  ]
+}
+
+module "firewall" {
+  source = "../../modules/firewall"
+
+  environment = "prod"
+  network     = module.networking.vpc_id
+  subnet_cidr = var.subnet_cidr
+
   depends_on = [
     google_project_service.compute
   ]
