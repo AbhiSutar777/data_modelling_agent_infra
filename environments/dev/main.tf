@@ -127,3 +127,19 @@ module "compute" {
   ]
 }
 ###-------------------------------------------------------------------------------------
+### Create Cloud NAT for the project...
+# Create Cloud Router and Cloud NAT for private VM internet access
+module "cloud_nat" {
+  source = "../../modules/cloud_nat"
+
+  project_id  = var.project_id
+  environment = var.environment
+  region      = var.region
+
+  # Reuse the existing VPC
+  network = module.networking.vpc_id
+
+  depends_on = [
+    google_project_service.compute
+  ]
+}
