@@ -13,6 +13,13 @@ resource "google_project_iam_member" "artifact_registry_reader" {
   member  = "serviceAccount:${google_service_account.app_service_account.email}"
 }
 
+resource "google_secret_manager_secret_iam_member" "gemini_api_key_accessor" {
+  project   = var.project_id
+  secret_id = var.secret_id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.app_service_account.email}"
+}
+
 # Allow application VMs to write logs
 resource "google_project_iam_member" "logging_writer" {
   project = var.project_id

@@ -28,6 +28,13 @@ resource "google_project_service" "artifact_registry" {
   service            = "artifactregistry.googleapis.com"
   disable_on_destroy = false
 }
+
+### Enable the Secret Manager API for the project...
+resource "google_project_service" "secret_manager" {
+  project            = var.project_id
+  service            = "secretmanager.googleapis.com"
+  disable_on_destroy = false
+}
 ###-------------------------------------------------------------------------------------
 #### Create the VPC and Subnet for the project...
 module "networking" {
@@ -63,6 +70,7 @@ module "iam" {
 
   project_id  = var.project_id
   environment = var.environment
+  secret_id   = var.secret_id
 
   depends_on = [
     google_project_service.iam
@@ -82,3 +90,40 @@ module "artifact_registry" {
     google_project_service.artifact_registry
   ]
 }
+
+###-------------------------------------------------------------------------------------
+### Create Compute Engine VM for Data Modelling Agent...
+module "compute" {
+  source = "../../modules/compute"
+
+  project_id   = var.project_id
+  environment  = var.environment
+  vm_name      = "${var.environment}-data-agent-vm"
+  machine_type = "e2-small"
+
+  zone = var.zone
+
+  # Reuse existing networking infrastructure
+  network    = module.networking.vpc_id
+  subnetwork = module.networking.subnet_id
+
+  # Reuse existing IAM service account
+  service_account_email = module.iam.service_account_email
+
+  # Use existing Artifact Registry repository
+  container_image = "${module.artifact_registry.repository_url}/data-modelling-agent:v1"
+
+  artifact_registry_hostname = "${var.region}-docker.pkg.dev"
+
+  app_port = 8501
+
+  depends_on = [
+    google_project_service.compute,
+    google_project_service.secret_manager,
+    module.networking,
+    module.firewall,
+    module.iam,
+    module.artifact_registry
+  ]
+}
+###-------------------------------------------------------------------------------------
