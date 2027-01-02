@@ -1,0 +1,10 @@
+# Terraform files always use LF
+*.tf text eol=lf
+*.tfvars text eol=lf
+
+# Shell scripts always use LF
+*.sh text eol=lf
+
+# Docker files use LF
+Dockerfile text eol=lf
+.dockerignore text eol=lf
